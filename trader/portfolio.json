@@ -1,0 +1,42 @@
+{
+  "positions": [
+    {
+      "symbol": "XAUUSD",
+      "side": "buy",
+      "volume": 0.01,
+      "entry": 3906.28,
+      "sl": 3891.3,
+      "tp": 3921.3,
+      "ticket": 11193975579,
+      "opened_at": "2026-11-02T11:34:54.359939Z"
+    },
+    {
+      "symbol": "XAUUSD",
+      "side": "sell",
+      "volume": 0.06,
+      "entry": 3904.83,
+      "sl": 3912.17,
+      "tp": 3890.15,
+      "ticket": 11211932269,
+      "opened_at": "2026-11-03T11:00:08.417843Z",
+      "status": "closed",
+      "closed_at": "2026-11-03T12:24:00Z",
+      "exit_price": 3912.17,
+      "pnl_usd": -44.04
+    },
+    {
+      "symbol": "XAUUSD",
+      "side": "buy",
+      "volume": 0.05,
+      "entry": 3930.81,
+      "sl": 3921.4,
+      "tp": 3949.63,
+      "ticket": 11219452990,
+      "opened_at": "2026-11-03T16:44:59.957730Z",
+      "status": "closed",
+      "closed_at": "2026-11-03T17:00:00Z",
+      "exit_price": 3921.4,
+      "pnl_usd": -47.05
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "symbol": "XAUUSD",
+  "setup": "orb",
+  "session": "ny",
+  "status": "triggered",
+  "time": "2026-11-02T13:15:00+00:00",
+  "price": 3902.05,
+  "or_high": 3901.23,
+  "or_low": 3898.33,
+  "or_minutes": 15,
+  "pips_over": 82
+}

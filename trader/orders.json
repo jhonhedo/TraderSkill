@@ -1,0 +1,30 @@
+[
+  {
+    "symbol": "XAUUSD",
+    "action": "buy",
+    "volume": 0.01,
+    "type": "market",
+    "sl": 3891.3,
+    "tp": 3921.3,
+    "comment": "fx-orb session:ny",
+    "why": "orb XAUUSD: 0.01 lots, max loss $10.00 at stop (limit $50.00) bound by position_cap",
+    "plan": {
+      "symbol": "XAUUSD",
+      "session": "ny",
+      "entry": 3901.3,
+      "stop": 3891.3,
+      "stop_pips": 1000,
+      "stop_rule": "price:3891.30",
+      "target": 3921.3,
+      "target_pips": 2000,
+      "target_rule": "2R",
+      "pip_size": 0.01,
+      "pip_value_per_lot": 1.0,
+      "risk_pips": 1000,
+      "reward_risk": 2.0,
+      "flat_by": "16:45",
+      "date": "2026-11-02",
+      "setup": "orb"
+    }
+  }
+]

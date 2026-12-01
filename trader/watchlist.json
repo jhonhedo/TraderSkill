@@ -1,0 +1,13 @@
+{
+  "mode": "daily",
+  "as_of": "2026-11-02T09:36:19.376088+00:00",
+  "hits": [
+    {
+      "symbol": "XAUUSD",
+      "setups": [
+        "oversold_bounce"
+      ],
+      "price": 3897.52
+    }
+  ]
+}

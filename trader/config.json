@@ -1,0 +1,23 @@
+{
+  "paper": true,
+  "broker": "mt5",
+  "symbols": ["XAUUSD", "BTCUSD"],
+  "budget": 10000,
+  "cash_buffer_pct": 10,
+  "max_loss_per_trade_usd": 50,
+  "max_daily_loss_usd": 150,
+  "max_trades_per_day": 3,
+  "min_reward_risk": 1.5,
+  "require_stop": true,
+  "max_spread_pips": {
+    "XAUUSD": 50,
+    "BTCUSD": 50
+  },
+  "session": "ny",
+  "no_entries_before": "13:00",
+  "no_entries_after": "17:00",
+  "flat_by": "16:45",
+  "or_minutes": 15,
+  "allow_short": true,
+  "blocked": []
+}
