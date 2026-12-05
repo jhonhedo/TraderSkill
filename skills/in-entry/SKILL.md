@@ -16,7 +16,8 @@ argument-hint: "[check|watch|watchlist] [NIFTY|BANKNIFTY] [--date YYYY-MM-DD] [-
 ```bash
 py "${SKILL_DIR}/entry.py" check NIFTY                    # status right now
 py "${SKILL_DIR}/entry.py" check NIFTY --write            # on trigger, write entry.json
-py "${SKILL_DIR}/entry.py" watch BANKNIFTY --write        # poll every 60s until trigger / 14:30
+py "${SKILL_DIR}/entry.py" watch --write                  # NIFTY + BANKNIFTY, poll every 60s until 14:30
+py "${SKILL_DIR}/entry.py" watch NIFTY --write --notify   # also send Telegram alerts (see in-alerts)
 py "${SKILL_DIR}/entry.py" check NIFTY --date 2026-11-26  # replay a recent day
 py "${SKILL_DIR}/entry.py" watchlist                      # every symbol in watchlist.json
 ```

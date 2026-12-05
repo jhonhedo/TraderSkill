@@ -236,15 +236,17 @@ def orb_state(symbol: str, bars: list[dict], cfg: dict, now: datetime,
     if now < open_dt:
         out["status"] = "NOT_OPEN_YET"
         return out
+    # allow ~10 minutes for the first bars to show up in the Yahoo feed
+    grace = range_end + timedelta(minutes=10)
     if not sb:
-        out["status"] = "NO_SESSION"
+        out["status"] = "RANGE_FORMING" if now < grace else "NO_SESSION"
         return out
 
     out["last_close"] = sb[-1]["c"]
     rng = [b for b in sb if b["dt"] < range_end]
     expected = or_min // 5
     if len(rng) < expected:
-        out["status"] = "RANGE_FORMING" if now < range_end + timedelta(minutes=5) else "NO_SESSION"
+        out["status"] = "RANGE_FORMING" if now < grace else "NO_SESSION"
         return out
 
     hi = round_tick(max(b["h"] for b in rng), tick)
