@@ -30,3 +30,21 @@ py "${SKILL_DIR}/backtest.py" --offline                # saved history only
 - The first full run downloads about 120 month-files and takes about 2 minutes.
 - Dashboard: "NIFTY / BANKNIFTY ORB backtest" artifact. To refresh it, export and replace its
   `trades.json` and `grid.json` files.
+
+## Filter study (`filters.py`)
+
+```bash
+py "${SKILL_DIR}/filters.py"                                   # or-mid stop, 2R
+py "${SKILL_DIR}/filters.py" --stop or-opposite --target 2R
+py "${SKILL_DIR}/filters.py" --split 2025-01-01 --export filters.json
+```
+
+- Uses the saved Upstox history only (run `backtest.py` once first).
+- Tests narrow / wide opening range, with-the-trend (20-day average), entries by 10:30 / 11:00,
+  skip gaps over 0.5%, and combinations. Thresholds come from the in-sample years only
+  (before `--split`); results are reported in-sample and out-of-sample.
+- Results are shown before and after modelled costs (brokerage, STT, exchange, SEBI, stamp, GST;
+  rates in `COSTS`, check them against your broker). With the or-mid stop, costs average about
+  0.125R per trade.
+- Result on 2022 – Dec 2026 data: no filter is positive after costs in either period.
+- `allow_long: false` in config turns off long breakouts (used by the trend filter).

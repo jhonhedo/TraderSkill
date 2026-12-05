@@ -311,7 +311,8 @@ def orb_state(symbol: str, bars: list[dict], cfg: dict, now: datetime,
         close_dt = b["dt"] + timedelta(seconds=BAR_SECONDS)
         if b["dt"] < range_end or close_dt < first_entry or close_dt > last_entry:
             continue
-        side = "buy" if b["c"] > hi else "sell" if (b["c"] < lo and cfg["allow_short"]) else None
+        side = ("buy" if (b["c"] > hi and cfg.get("allow_long", True))
+                else "sell" if (b["c"] < lo and cfg["allow_short"]) else None)
         if side:
             out.update(status="TRIGGERED", side=side,
                        trigger_time=close_dt.isoformat(),
