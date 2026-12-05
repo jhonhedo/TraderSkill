@@ -48,3 +48,20 @@ py "${SKILL_DIR}/filters.py" --split 2025-01-01 --export filters.json
   0.125R per trade.
 - Result on 2022 – Dec 2026 data: no filter is positive after costs in either period.
 - `allow_long: false` in config turns off long breakouts (used by the trend filter).
+
+## Daily trend breakout (`trend.py`)
+
+```bash
+py "${SKILL_DIR}/trend.py"                                # 16 rules, in-sample 2005-2015, out-of-sample 2016+
+py "${SKILL_DIR}/trend.py" --entry 20 --exit 10           # one rule
+py "${SKILL_DIR}/trend.py" --entry 20 --exit 10 --both    # with shorts
+py "${SKILL_DIR}/trend.py" --export-dir OUT               # trend_grid.json, trend_trades.json for the dashboard
+```
+
+- Buy on a daily close above the highest high of the previous N days; exit on a close below the
+  lowest low of the previous M days (shorts mirror this with `--both`). Fills at the close plus 0.02%.
+- R = entry minus the exit level on the entry day.
+- Costs: the filters.py charges per round trip, plus one more round trip per monthly expiry held
+  (rolling), plus 5.5% a year carry (longs pay, shorts earn), because the test uses the index, not futures.
+- The rule with the best in-sample t-statistic is marked; its out-of-sample result is the honest one.
+- Upstox daily candles from 2000 are cached in `trader/india/state/history/upstox_daily/`.
