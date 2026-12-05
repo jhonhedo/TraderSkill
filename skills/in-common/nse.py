@@ -51,9 +51,10 @@ BAR_SECONDS = 300
 DEFAULT_CONFIG = {
     "paper": True,
     "broker": "paper",
+    "data_source": "upstox",
     "symbols": {
-        "NIFTY": {"yahoo": "^NSEI", "lot_size": 65, "tick": 0.05},
-        "BANKNIFTY": {"yahoo": "^NSEBANK", "lot_size": 30, "tick": 0.05},
+        "NIFTY": {"upstox": "NSE_INDEX|Nifty 50", "yahoo": "^NSEI", "lot_size": 65, "tick": 0.05},
+        "BANKNIFTY": {"upstox": "NSE_INDEX|Nifty Bank", "yahoo": "^NSEBANK", "lot_size": 30, "tick": 0.05},
     },
     "capital_inr": 500000,
     "margin_pct": 12,
@@ -201,6 +202,59 @@ def last_price(yahoo_symbol: str, now: datetime | None = None) -> tuple[float, d
         raise RuntimeError(f"No recent price for {yahoo_symbol}")
     b = bars[-1]
     return b["c"], b["dt"]
+
+
+# ---------------------------------------------------------------------------
+# Source-aware data: Upstox first (exchange data, no login), Yahoo as fallback
+# ---------------------------------------------------------------------------
+
+def _sources(cfg: dict) -> list[str]:
+    first = cfg.get("data_source", "upstox")
+    return [first] + [s for s in ("upstox", "yahoo") if s != first]
+
+
+def intraday_bars(cfg: dict, symbol: str, minutes: int = 5) -> list[dict]:
+    """Bars for the last few sessions including today, from the first source that answers."""
+    import upstox  # same folder
+    info = symbol_info(cfg, symbol)
+    errors = []
+    for src in _sources(cfg):
+        try:
+            if src == "upstox" and info.get("upstox"):
+                bars = upstox.recent(info["upstox"], minutes, days=7)
+            elif src == "yahoo" and info.get("yahoo"):
+                bars = fetch_bars(info["yahoo"], f"{minutes}m", "5d")
+            else:
+                continue
+            if bars:
+                return bars
+            errors.append(f"{src}: no bars")
+        except Exception as e:
+            errors.append(f"{src}: {e}")
+    raise RuntimeError(f"No data for {symbol} ({'; '.join(errors)})")
+
+
+def latest_price(cfg: dict, symbol: str, now: datetime | None = None) -> tuple[float, datetime]:
+    """Close of the newest 1-minute bar at or before `now`."""
+    import upstox
+    info = symbol_info(cfg, symbol)
+    errors = []
+    for src in _sources(cfg):
+        try:
+            if src == "upstox" and info.get("upstox"):
+                bars = upstox.intraday(info["upstox"], 1)
+            elif src == "yahoo" and info.get("yahoo"):
+                bars = fetch_bars(info["yahoo"], "1m", "1d")
+            else:
+                continue
+            if now is not None:
+                bars = [b for b in bars if b["dt"] <= now]
+            if bars:
+                return bars[-1]["c"], bars[-1]["dt"]
+            errors.append(f"{src}: no bars")
+        except Exception as e:
+            errors.append(f"{src}: {e}")
+    raise RuntimeError(f"No recent price for {symbol} ({'; '.join(errors)})")
 
 
 # ---------------------------------------------------------------------------

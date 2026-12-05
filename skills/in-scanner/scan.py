@@ -103,7 +103,7 @@ def main() -> int:
                 pin = now if not a.date else nse.at(day, nse.MARKET_CLOSE)
                 if a.now:
                     pin = now
-                r = nse.orb_state(sym, nse.fetch_bars(info["yahoo"], "5m", "5d"), cfg, pin, day)
+                r = nse.orb_state(sym, nse.intraday_bars(cfg, sym), cfg, pin, day)
                 setups = ["orb_" + r["side"]] if r["status"] == "TRIGGERED" else []
                 row = {"symbol": sym, "setups": setups, **r}
         except Exception as e:  # network / data problems

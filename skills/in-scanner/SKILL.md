@@ -2,7 +2,7 @@
 name: in-scanner
 description: >-
   Indian market chart scanner for NIFTY 50 and BANKNIFTY (paper trading,
-  Yahoo Finance data). Daily setups: 20-day closing-high breakout, bull flag,
+  Upstox intraday and Yahoo daily data). Daily setups: 20-day closing-high breakout, bull flag,
   reclaimed MA20, oversold (RSI<30), oversold bounce, plus gap %. ORB mode
   checks the 09:15 IST opening-range breakout. Writes trader/india/watchlist.json
   for in-entry. Use when the user says "scan nifty", "scan banknifty",
@@ -13,7 +13,8 @@ argument-hint: "[daily | orb] [--symbols NIFTY,BANKNIFTY] [--date YYYY-MM-DD] [-
 
 # in-scanner
 
-Scans NIFTY (`^NSEI`) and BANKNIFTY (`^NSEBANK`) using free Yahoo Finance bars.
+ORB mode uses Upstox 5-minute candles (no login needed) with Yahoo as a fallback; daily mode
+uses Yahoo daily bars for NIFTY (`^NSEI`) and BANKNIFTY (`^NSEBANK`).
 No broker or API key needed. All times are IST.
 
 ```bash

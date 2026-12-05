@@ -130,7 +130,7 @@ def main() -> int:
         if not is_open:
             print(f"REFUSED gate 3: market {why}.")
             return 1
-        price, px_time = nse.last_price(cfg["symbols"][o["symbol"]]["yahoo"], now)
+        price, px_time = nse.latest_price(cfg, o["symbol"], now)
         sgn = 1 if o["side"] == "buy" else -1
         fill = round(price + sgn * cfg["slippage_points"], 2)
         if not ((fill - o["sl"]) * sgn > 0 and (o["tp"] - fill) * sgn > 0):
@@ -165,7 +165,7 @@ def main() -> int:
         for p in open_pos:
             opened = datetime.fromisoformat(p["opened_at"])
             flat_dt = nse.at(opened.date(), nse.parse_hhmm(p["flat_by"]))
-            bars = nse.fetch_bars(cfg["symbols"][p["symbol"]]["yahoo"], "5m", "5d")
+            bars = nse.intraday_bars(cfg, p["symbol"])
             bars = [b for b in nse.session_bars(bars, opened.date(), now)
                     if b["dt"] + timedelta(seconds=nse.BAR_SECONDS) > opened and b["dt"] < flat_dt]
             done = False
@@ -184,7 +184,7 @@ def main() -> int:
                     done = True
                     break
             if not done and now >= flat_dt:
-                px = bars[-1]["c"] if bars else nse.last_price(cfg["symbols"][p["symbol"]]["yahoo"], now)[0]
+                px = bars[-1]["c"] if bars else nse.latest_price(cfg, p["symbol"], now)[0]
                 close_position(p, px, "flat-by", flat_dt)
                 done = True
             if not done:
@@ -203,7 +203,7 @@ def main() -> int:
             print("Nothing open to close.")
             return 1
         for p in targets:
-            px, _ = nse.last_price(cfg["symbols"][p["symbol"]]["yahoo"], now)
+            px, _ = nse.latest_price(cfg, p["symbol"], now)
             sgn = 1 if p["side"] == "buy" else -1
             close_position(p, px - sgn * cfg["slippage_points"], "manual", now)
         nse.save_json(nse.PORTFOLIO_FILE, pf)

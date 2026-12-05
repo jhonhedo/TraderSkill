@@ -5,7 +5,7 @@ description: >-
   before a simulated fill: (1) an in-risk PASS for this exact order today,
   (2) the user's explicit "yes" in chat, recorded with approve, (3) the market
   is open and the live price is still between stop and target. Fills at the
-  latest Yahoo price plus slippage; `mark` then closes positions at stop, target
+  latest 1-minute Upstox price (Yahoo fallback) plus slippage; `mark` then closes positions at stop, target
   or flat-by time and records rupee P&L in trader/india/portfolio.json. Use when
   the user says "place the nifty trade", "buy nifty", "paper trade banknifty",
   "close my nifty position", "nifty P&L", or after in-risk passes.

@@ -2,7 +2,7 @@
 name: in-entry
 description: >-
   Entry timer for the NIFTY / BANKNIFTY 09:15 IST opening-range breakout
-  (paper trading, Yahoo 5-minute bars). Triggers BUY when a completed 5-minute
+  (paper trading, Upstox 5-minute bars, Yahoo fallback). Triggers BUY when a completed 5-minute
   bar closes above the range high, SELL when one closes below the range low
   (if allow_short). Reports WAITING with points to each side, TRIGGERED with
   time and price, or EXPIRED after 14:30 IST. Writes trader/india/entry.json for

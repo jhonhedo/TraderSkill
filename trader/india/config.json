@@ -1,13 +1,16 @@
 {
   "paper": true,
   "broker": "paper",
+  "data_source": "upstox",
   "symbols": {
     "NIFTY": {
+      "upstox": "NSE_INDEX|Nifty 50",
       "yahoo": "^NSEI",
       "lot_size": 65,
       "tick": 0.05
     },
     "BANKNIFTY": {
+      "upstox": "NSE_INDEX|Nifty Bank",
       "yahoo": "^NSEBANK",
       "lot_size": 30,
       "tick": 0.05
@@ -34,6 +37,7 @@
   "_notes": {
     "lot_size": "NSE F&O lot sizes change; verify NIFTY/BANKNIFTY on nseindia.com before relying on rupee figures.",
     "holidays": "Add NSE trading holidays as YYYY-MM-DD; weekends are handled automatically.",
-    "times": "All times are IST."
+    "times": "All times are IST.",
+    "data_source": "upstox (exchange candles, no login) or yahoo; the other is used as a fallback."
   }
 }

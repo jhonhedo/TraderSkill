@@ -31,8 +31,7 @@ FINAL = ("TRIGGERED", "EXPIRED", "NO_SESSION")
 
 
 def evaluate(sym: str, cfg: dict, now, day=None) -> dict:
-    info = nse.symbol_info(cfg, sym)
-    bars = nse.fetch_bars(info["yahoo"], "5m", "5d")
+    bars = nse.intraday_bars(cfg, sym)
     return nse.orb_state(sym.upper(), bars, cfg, now, day)
 
 

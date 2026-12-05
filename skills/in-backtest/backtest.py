@@ -43,18 +43,53 @@ TARGETS = ["1R", "1.5R", "2R", "3R"]
 # Data
 # ---------------------------------------------------------------------------
 
+def _slim(b: dict) -> dict:
+    return {k: b[k] for k in ("t", "o", "h", "l", "c", "v")}
+
+
 def load_history(sym: str, yahoo: str, offline: bool) -> list[dict]:
+    """Yahoo: last ~60 days, merged into a growing local file."""
     path = HIST / f"{sym}_5m.json"
     stored = {b["t"]: b for b in (nse.load_json(path, []) or [])}
     if not offline:
         try:
             for b in nse.fetch_bars(yahoo, "5m", "60d"):
-                stored[b["t"]] = {k: b[k] for k in ("t", "o", "h", "l", "c", "v")}
+                stored[b["t"]] = _slim(b)
             nse.save_json(path, [stored[t] for t in sorted(stored)])
         except Exception as e:
             print(f"{sym}: download failed ({e}); using saved history only", file=sys.stderr)
     bars = [dict(b, dt=datetime.fromtimestamp(b["t"], nse.IST)) for _, b in sorted(stored.items())]
     return bars
+
+
+def load_upstox(sym: str, key: str, start: date, end: date, offline: bool) -> list[dict]:
+    """Upstox: 5m bars month by month from `start`, cached per month.
+    Finished months are downloaded once; the current month is refreshed."""
+    import upstox
+    this_month = nse.now_ist().date().replace(day=1)
+    bars: list[dict] = []
+    m = start.replace(day=1)
+    while m <= end:
+        nxt = (m + timedelta(days=32)).replace(day=1)
+        path = HIST / "upstox" / f"{sym}_{m:%Y-%m}.json"
+        cached = nse.load_json(path)
+        if cached is None or (m >= this_month and not offline):
+            if offline:
+                cached = []
+            else:
+                try:
+                    got = upstox.history(key, max(m, start), min(nxt - timedelta(days=1), end), 5, pause=0.2)
+                    cached = [_slim(b) for b in got]
+                    nse.save_json(path, cached)
+                    print(f"  {sym} {m:%Y-%m}: {len(cached)} bars", file=sys.stderr)
+                except Exception as e:
+                    print(f"{sym} {m:%Y-%m}: download failed ({e})", file=sys.stderr)
+                    cached = []
+        bars += cached
+        m = nxt
+    lo, hi = nse.at(start, nse.MARKET_OPEN).timestamp(), nse.at(end, nse.MARKET_CLOSE).timestamp()
+    return [dict(b, dt=datetime.fromtimestamp(b["t"], nse.IST)) for b in sorted(bars, key=lambda b: b["t"])
+            if lo <= b["t"] < hi]
 
 
 # ---------------------------------------------------------------------------
@@ -187,12 +222,21 @@ def main() -> int:
     ap.add_argument("--long-only", action="store_true")
     ap.add_argument("--grid", action="store_true", help="also test stop x target variants")
     ap.add_argument("--offline", action="store_true", help="use saved history only")
+    ap.add_argument("--source", choices=["upstox", "yahoo"], help="default: config data_source")
+    ap.add_argument("--from", dest="start", default="2022-01-01", help="Upstox start date (from 2022-01-01)")
+    ap.add_argument("--to", dest="end", help="Upstox end date (default: yesterday)")
     ap.add_argument("--out", help="write full results JSON here")
     ap.add_argument("--export-dir", help="write trades.json and grid.json ({rows, meta}) for the dashboard")
     a = ap.parse_args()
     cfg = nse.load_config()
     syms = [s.upper() for s in a.symbols.split(",")] if a.symbols else list(cfg["symbols"])
-    bars = {s: load_history(s, nse.symbol_info(cfg, s)["yahoo"], a.offline) for s in syms}
+    source = a.source or cfg.get("data_source", "upstox")
+    if source == "upstox":
+        start = date.fromisoformat(a.start)
+        end = date.fromisoformat(a.end) if a.end else nse.now_ist().date() - timedelta(days=1)
+        bars = {s: load_upstox(s, nse.symbol_info(cfg, s)["upstox"], start, end, a.offline) for s in syms}
+    else:
+        bars = {s: load_history(s, nse.symbol_info(cfg, s)["yahoo"], a.offline) for s in syms}
     rr = float(a.target.rstrip("Rr"))
     short = cfg["allow_short"] and not a.long_only
 
@@ -251,9 +295,10 @@ def main() -> int:
             {"label": "Command", "value": "py skills/in-backtest/backtest.py"
                 + (f" --stop {a.stop}" if a.stop != "or-mid" else "")
                 + (f" --target {a.target}" if a.target != "2R" else "")
-                + (" --long-only" if a.long_only else "") + (" --grid" if a.grid else "")},
-            {"label": "Input", "value": "Yahoo Finance 5-minute bars, " + ", ".join(
-                f"{s} ({cfg['symbols'][s]['yahoo']})" for s in syms)
+                + (" --long-only" if a.long_only else "") + (" --grid" if a.grid else "")
+                + (f" --source {source}" + (f" --from {a.start}" if source == "upstox" else ""))},
+            {"label": "Input", "value": ("Upstox" if source == "upstox" else "Yahoo Finance") + " 5-minute bars, " + ", ".join(
+                f"{s} ({cfg['symbols'][s][source]})" for s in syms)
                 + f", {first:%Y-%m-%d} to {last:%Y-%m-%d}"},
             {"label": "Rules", "value": rules},
         ]
