@@ -1,0 +1,39 @@
+{
+  "paper": true,
+  "broker": "paper",
+  "symbols": {
+    "NIFTY": {
+      "yahoo": "^NSEI",
+      "lot_size": 65,
+      "tick": 0.05
+    },
+    "BANKNIFTY": {
+      "yahoo": "^NSEBANK",
+      "lot_size": 30,
+      "tick": 0.05
+    }
+  },
+  "capital_inr": 500000,
+  "margin_pct": 12,
+  "cash_buffer_pct": 10,
+  "max_loss_per_trade_inr": 5000,
+  "max_daily_loss_inr": 15000,
+  "max_trades_per_day": 3,
+  "max_lots": 2,
+  "min_reward_risk": 1.5,
+  "min_risk_points": 10,
+  "require_stop": true,
+  "allow_short": true,
+  "or_minutes": 15,
+  "no_entries_before": "09:30",
+  "no_entries_after": "14:30",
+  "flat_by": "15:15",
+  "slippage_points": 1.0,
+  "holidays": [],
+  "blocked": [],
+  "_notes": {
+    "lot_size": "NSE F&O lot sizes change; verify NIFTY/BANKNIFTY on nseindia.com before relying on rupee figures.",
+    "holidays": "Add NSE trading holidays as YYYY-MM-DD; weekends are handled automatically.",
+    "times": "All times are IST."
+  }
+}
